@@ -10,8 +10,8 @@ core/                   núcleo, sem pygame
   dubles.py             versões simples e seguras (TEMPORÁRIO, até o marco M1)
   recursos.py estoque.py placar.py auditoria.py     (Gustavo)  contratos nos docstrings
   quadro.py cozinheiro.py                           (Henrique)
-  salao.py balcoes.py gerador.py supervisor.py garcom.py   (Gabriel)
-ui/                     view.py (Renan), controller.py e telas.py (Denis)
+  salao.py balcoes.py gerador.py supervisor.py garcom.py   (Denis)
+ui/                     view.py (Renan), controller.py e telas.py (Gabriel)
 assets/                 manifesto + placeholders + LEIA-ME.md
 tools/gerar_placeholders.py
 tests/test_contratos.py
@@ -25,7 +25,7 @@ tests/test_contratos.py
 - `Jogo(Config())` já cria tudo, `iniciar()` sobe as threads e `encerrar()` as junta. O teste
   `test_jogo_inicia_e_encerra_sem_deixar_threads` garante que nenhuma sobra.
 - `Jogo(Config(), dubles=True)` troca Recurso, Estoque, Placar e Auditoria por versões simples,
-  para Henrique e Gabriel trabalharem antes do M1.
+  para Henrique e Denis trabalharem antes do M1.
 
 ## Diferenças em relação ao documento (seções 6 e 7)
 Ao desenhar os contratos apareceram detalhes que o esboço não tinha. Estão aplicados no código:
