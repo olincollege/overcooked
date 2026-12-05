@@ -1,4 +1,4 @@
-"""Pontuação e erros (mutex). Dono: Gustavo.
+"""Pontuação e erros (mutex).
 
 CONTRATO
 - Placar(config, seguro, auditoria)
@@ -13,6 +13,17 @@ CONTRATO
 """
 from __future__ import annotations
 
+import contextlib
+import threading
+import time
+
+# tipo -> (atributo do contador, conta como erro?)
+_TIPOS = {
+    'servido': ('servidos', False),
+    'atrasado': ('atrasados', True),
+    'cancelado': ('cancelados', True),
+}
+
 
 class Placar:
     def __init__(self, config, seguro: bool, auditoria):
@@ -24,9 +35,28 @@ class Placar:
         self.atrasados = 0
         self.cancelados = 0
         self.erros = 0
+        # Mutex no modo SEGURO; no INSEGURO, nullcontext() não trava nada.
+        self._lock = threading.Lock() if seguro else contextlib.nullcontext()
 
     def registrar(self, delta_pontos: int, tipo: str, origem: str) -> None:
-        raise NotImplementedError
+        """Soma os pontos, conta o tipo e o erro, e registra na Auditoria."""
+        if tipo not in _TIPOS:
+            raise ValueError(f'tipo de placar inválido: {tipo!r}')
+        contador, e_erro = _TIPOS[tipo]
+        with self._lock:
+            # Janela da corrida: no INSEGURO, outra thread pode escrever
+            # entre a leitura e a escrita, e um delta se perde.
+            p = self.pontos
+            time.sleep(self.config.atraso_critico)
+            self.pontos = p + delta_pontos
+            setattr(self, contador, getattr(self, contador) + 1)
+            if e_erro:
+                self.erros += 1
+        self.auditoria.registrar_delta(origem, delta_pontos)  # a Auditoria tem lock próprio
 
     def snapshot(self) -> dict:
-        raise NotImplementedError
+        """Cópia do placar para o HUD, lida sob o lock."""
+        with self._lock:
+            return {'pontos': self.pontos, 'servidos': self.servidos,
+                    'atrasados': self.atrasados, 'cancelados': self.cancelados,
+                    'erros': self.erros}

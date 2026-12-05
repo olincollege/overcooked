@@ -1,4 +1,4 @@
-"""Estoque de ingredientes (mutex). Dono: Gustavo.
+"""Estoque de ingredientes (mutex).
 
 CONTRATO
 - Estoque(config, seguro, auditoria)   itens começa com config.estoque_inicial de cada ingrediente
@@ -14,6 +14,10 @@ CONTRATO
 """
 from __future__ import annotations
 
+import contextlib
+import threading
+import time
+
 from config import CATALOGO
 
 
@@ -23,13 +27,38 @@ class Estoque:
         self.seguro = seguro
         self.auditoria = auditoria
         self.itens = {nome: config.estoque_inicial for nome in CATALOGO}
-        self.total_inicial = sum(self.itens.values())
+        self.total_inicial = sum(self.itens.values())  # usado pela Auditoria
+        # Mutex no modo SEGURO; no INSEGURO, nullcontext() não trava nada.
+        self._lock = threading.Lock() if seguro else contextlib.nullcontext()
 
     def tentar_retirar(self, nome: str, id_cozinheiro: int) -> bool:
-        raise NotImplementedError
+        """Tira 1 unidade se houver; False se acabou. Registra na Auditoria."""
+        with self._lock:
+            if self.itens[nome] <= 0:
+                return False
+            # Janela da corrida: no INSEGURO, várias threads passam pela
+            # conferência antes de alguém decrementar, e o estoque fica negativo.
+            time.sleep(self.config.atraso_critico)
+            self.itens[nome] -= 1
+            ficou = self.itens[nome]
+        self.auditoria.registrar_retirada(id_cozinheiro, nome)
+        if ficou < 0:
+            self.auditoria.registrar_negativo()
+        return True
 
     def repor(self, nome: str, qtd: int, id_cozinheiro: int) -> int:
-        raise NotImplementedError
+        """Soma até estoque_max e devolve quanto foi acrescentado."""
+        with self._lock:
+            atual = self.itens[nome]
+            acrescentado = max(0, min(qtd, self.config.estoque_max - atual))
+            # Janela da corrida: no INSEGURO, uma retirada feita aqui
+            # é sobrescrita na escrita (atualização perdida).
+            time.sleep(self.config.atraso_critico)
+            self.itens[nome] = atual + acrescentado
+        self.auditoria.registrar_reposicao(id_cozinheiro, nome, acrescentado)
+        return acrescentado
 
     def snapshot(self) -> dict:
-        raise NotImplementedError
+        """Cópia do estoque para o HUD, lida sob o lock."""
+        with self._lock:
+            return dict(self.itens)
