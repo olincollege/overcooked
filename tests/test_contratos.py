@@ -1,4 +1,4 @@
-"""Testes dos contratos da Sprint 0. Rodam sem pygame. Dono: Denis.
+"""Testes dos contratos da Sprint 0. Rodam sem pygame. Dono: Gabriel.
 
 Cada dono acrescenta os testes dos próprios módulos em tests/test_<modulo>.py.
 """

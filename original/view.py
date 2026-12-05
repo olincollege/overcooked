@@ -2,7 +2,7 @@
 Adjust kitchen background, player icons, and plate visuals.
 """
 import pygame
-from trabalhoSincronizacao.original.model import ModelCook
+from odel import ModelCook
 
 
 class ViewCook():

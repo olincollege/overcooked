@@ -9,16 +9,16 @@ Ler: docstrings dos dois arquivos; seções 4.6 e 7.2.
       `tests/test_quadro.py` (sem threads), usando só `core/modelos.py` e `config.py`.
 - [ ] `QuadroTarefas` completo (transicionar, escolher, concluir, cancelar_pedido, esperar/avisar),
       testando com `Jogo(Config(), dubles=True)`.
-- [ ] `Cozinheiro.run()` conforme o docstring. Use mock de `BalcaoSaida` e `PilhaSuja` até o Gabriel entregar.
+- [ ] `Cozinheiro.run()` conforme o docstring. Use mock de `BalcaoSaida` e `PilhaSuja` até o Denis entregar.
 - [ ] Marco M3: 3 cozinheiros processam pedidos fixos em paralelo, respeitando fogões e bancadas, e
       nenhum fica ocioso havendo trabalho pronto.
 
 ## Gustavo: sincronização e demonstração (core/recursos.py, estoque.py, placar.py, auditoria.py, demo_corrida.py)
 Ler: docstrings dos quatro arquivos; seções 7.1, 7.4 e 7.5.
-- [ ] Marco M1 (o mais urgente, libera Henrique e Gabriel): `Recurso`, `Estoque` e `Placar` na versão
+- [ ] Marco M1 (o mais urgente, libera Henrique e Denis): `Recurso`, `Estoque` e `Placar` na versão
       SEGURA, mais a `Auditoria` básica. Testes em `tests/test_concorrencia_seguro.py`: muitas threads,
       limite nunca excedido, estoque nunca negativo, pontos iguais à soma dos deltas.
-- [ ] Avisar o Denis para remover `core/dubles.py` e o parâmetro `dubles`.
+- [ ] Avisar o Gabriel para remover `core/dubles.py` e o parâmetro `dubles`.
 - [ ] Versão INSEGURA com o sleep dentro da janela da corrida, e `Auditoria.relatorio`.
 - [ ] `demo_corrida.py` com `--modo`, `--cozinheiros`, `--duracao`, `--semente`, usando `config_demo`.
       Depende do GarcomAuto do Gabriel (M4).
@@ -34,7 +34,7 @@ Ler: docstrings dos cinco arquivos; seções 4.4, 4.5 e 7.2.
 Ler: assets/LEIA-ME.md, `ESTACOES` em config.py, core/snapshot.py; seções 8 e 9.
 - [ ] Escolher os pacotes de arte (OpenGameArt.org, itch.io, Kenney.nl). Conferir a licença (CC0 ou
       CC-BY) e registrar em CREDITS.md.
-- [ ] Marco M2: desenhar o cenário 960x720 e passar ao Denis as coordenadas finais das estações
+- [ ] Marco M2: desenhar o cenário 960x720 e passar ao Gabriel as coordenadas finais das estações
       (atualizam `ESTACOES` em config.py).
 - [ ] Trocar os placeholders pelos arquivos finais, com o MESMO nome.
 - [ ] `ui/view.py`: salão, HUD e telas (menu, controles, pausa, falha, resultado), usando

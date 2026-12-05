@@ -1,6 +1,6 @@
 import pytest
 import pygame
-from trabalhoSincronizacao.original.model import ModelCook
+from model import ModelCook
 
 WORLDX = 960
 WORLDY = 720

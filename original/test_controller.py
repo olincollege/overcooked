@@ -1,7 +1,7 @@
 import pytest
 import pygame
-from trabalhoSincronizacao.original.controller import ControllerCook
-from trabalhoSincronizacao.original.model import ModelCook
+from controller import ControllerCook
+from model import ModelCook
 
 WORLDX = 960
 WORLDY = 720

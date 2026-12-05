@@ -1,4 +1,3 @@
-# Troquem os @usuario-* pelos usuários reais do GitHub.
 # Cada linha pede revisão automática do dono quando alguém mexe naquele arquivo.
 
 # Gabriel: repositório, contratos, integração
@@ -24,7 +23,7 @@
 /core/estoque.py        @Gustavowebs
 /core/placar.py         @Gustavowebs
 /core/auditoria.py      @Gustavowebs
-/demo_corrida.py        @uGustavowebs
+/demo_corrida.py        @Gustavowebs
 /tests/test_concorrencia_*.py @Gustavowebs
 
 # Denis: salão, pratos e garçom

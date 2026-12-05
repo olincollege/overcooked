@@ -1,3 +1,4 @@
+"""Constantes do jogo: catálogo, modelos de pedido e layout provisório. Dono: Gabriel."""
 from core.modelos import Ingrediente, Passo, TipoTarefa as T
 
 JANELA = (960, 720)

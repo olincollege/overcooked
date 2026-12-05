@@ -1,12 +1,12 @@
-t"""
+"""
 Main file for running the game.
 """
 import sys
 import os
 import pygame
-from trabalhoSincronizacao.original.model import ModelCook
-from trabalhoSincronizacao.original.view import ViewCook
-from trabalhoSincronizacao.original.controller import ControllerCook
+from model import ModelCook
+from view import ViewCook
+from controller import ControllerCook
 
 
 

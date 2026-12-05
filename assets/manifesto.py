@@ -1,7 +1,7 @@
 """Lista dos assets que o jogo espera: caminho (dentro de assets/) -> (largura, altura, cor do placeholder).
 
 Convenção (Gabriel e Renan): PNG com transparência, nomes em minúsculas sem acento. O tamanho das
-estações vem do layout em config.ESTACOES. Se o Renan mudar um tamanho, muda aqui e avisa o Denis.
+estações vem do layout em config.ESTACOES. Se o Renan mudar um tamanho, muda aqui e avisa o Gabriel.
 """
 import config
 
