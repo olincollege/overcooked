@@ -1,0 +1,41 @@
+# Troquem os @usuario-* pelos usuários reais do GitHub.
+# Cada linha pede revisão automática do dono quando alguém mexe naquele arquivo.
+
+# Gabriel: repositório, contratos, integração
+/README.md              @GabrielCampos2006
+/requirements.txt       @GabrielCampos2006
+/pytest.ini             @GabrielCampos2006
+/config.py              @GabrielCampos2006
+/main.py                @GabrielCampos2006
+/core/modelos.py        @GabrielCampos2006
+/core/jogo.py           @GabrielCampos2006
+/core/snapshot.py       @GabrielCampos2006
+/core/dubles.py         @GabrielCampos2006
+/ui/telas.py            @GabrielCampos2006
+/ui/controller.py       @GabrielCampos2006
+/.github/               @GabrielCampos2006
+
+# Henrique: quadro de tarefas e cozinheiros
+/core/quadro.py         @HenriqueAugusto06
+/core/cozinheiro.py     @HenriqueAugusto06
+
+# Gustavo: sincronização, auditoria e demonstração
+/core/recursos.py       @Gustavowebs
+/core/estoque.py        @Gustavowebs
+/core/placar.py         @Gustavowebs
+/core/auditoria.py      @Gustavowebs
+/demo_corrida.py        @uGustavowebs
+/tests/test_concorrencia_*.py @Gustavowebs
+
+# Denis: salão, pratos e garçom
+/core/salao.py          @denis-sreis
+/core/balcoes.py        @denis-sreis
+/core/gerador.py        @denis-sreis
+/core/supervisor.py     @denis-sreis
+/core/garcom.py         @denis-sreis
+
+# Renan: arte e visual
+/assets/                @Roadhog1314
+/CREDITS.md             @Roadhog1314
+/ui/view.py             @Roadhog1314
+/tools/                 @Roadhog1314
