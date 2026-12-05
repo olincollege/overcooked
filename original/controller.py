@@ -3,7 +3,7 @@ Defines how input controls the movement of the player.
 """
 import sys
 import pygame
-from model import ModelCook
+from trabalhoSincronizacao.original.model import ModelCook
 
 
 class ControllerCook():
