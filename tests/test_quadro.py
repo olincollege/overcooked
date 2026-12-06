@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import threading
+import time
+from core.cozinheiro import Cozinheiro
 
 import config
 from core.jogo import Jogo
@@ -165,3 +167,151 @@ def test_escolher_seguro_sem_duplicacao_concorrente():
     # Nenhuma tarefa pode ter sido executada mais de uma vez no modo SEGURO
     assert len(escolhidas) == len(set(escolhidas))
     assert len(escolhidas) > 0
+    
+class _BalcaoMock:
+    def __init__(self):
+        self.pratos: list[Prato] = []
+        self._lock = threading.Lock()
+
+    def colocar(self, prato: Prato) -> None:
+        with self._lock:
+            self.pratos.append(prato)
+
+
+class _PilhaSujaMock:
+    def __init__(self, pratos: list[Prato]):
+        self._pratos = list(pratos)
+        self._lock = threading.Lock()
+
+    def retirar(self) -> Prato | None:
+        with self._lock:
+            return self._pratos.pop() if self._pratos else None
+
+
+def test_cozinheiro_lavagem_com_mock():
+    jogo = Jogo(
+        Config(modo=Modo.SEGURO, n_cozinheiros=1, n_pratos=1, n_pias=1, escala_tempo=0.01),
+        dubles=True,
+    )
+    prato_sujo = Prato(id=42, sujo=True)
+    jogo.sujos = _PilhaSujaMock([prato_sujo])
+    jogo.barreira = None
+
+    # Simula o prato já retirado do estoque de pratos limpos antes de ir para a pia
+    assert jogo.recursos['pratos'].tentar()
+    jogo.quadro.criar_lavagem(prato_sujo)
+
+    cozinheiro = Cozinheiro(jogo, 0)
+    cozinheiro.start()
+
+    limite = time.monotonic() + 3.0
+    while prato_sujo.sujo and time.monotonic() < limite:
+        time.sleep(0.01)
+
+    jogo.parar.set()
+    jogo.quadro.avisar()
+    cozinheiro.join(timeout=2.0)
+
+    assert not cozinheiro.is_alive()
+    assert prato_sujo.sujo is False
+    # Prato foi devolvido à pilha de limpos após a lavagem
+    assert jogo.recursos['pratos'].tentar()
+
+
+def test_marco_m3_tres_cozinheiros_em_paralelo():
+    nomes = tuple(list(config.CATALOGO.keys())[:2])
+    n_cozinheiros = 3
+    n_pedidos = 6
+    n_fogoes = 2
+    n_bancadas = 2
+
+    jogo = Jogo(
+        Config(
+            modo=Modo.SEGURO,
+            n_cozinheiros=n_cozinheiros,
+            n_pratos=n_pedidos,
+            n_fogoes=n_fogoes,
+            n_bancadas=n_bancadas,
+            escala_tempo=0.03,
+            estoque_inicial=50,
+        ),
+        dubles=True,
+    )
+    balcao_mock = _BalcaoMock()
+    jogo.balcao = balcao_mock
+    jogo.barreira = threading.Barrier(n_cozinheiros)
+
+    # Instrumenta todos os recursos para medir o uso simultâneo máximo
+    lock_stats = threading.Lock()
+    em_uso: dict[str, int] = {k: 0 for k in jogo.recursos}
+    pico_recurso: dict[str, int] = {k: 0 for k in jogo.recursos}
+
+    for nome, recurso in jogo.recursos.items():
+        tentar_orig = recurso.tentar
+        liberar_orig = recurso.liberar
+
+        def _make_wrappers(n=nome, t_fn=tentar_orig, l_fn=liberar_orig):
+            def tentar_wrap():
+                ok = t_fn()
+                if ok:
+                    with lock_stats:
+                        em_uso[n] += 1
+                        if em_uso[n] > pico_recurso[n]:
+                            pico_recurso[n] = em_uso[n]
+                return ok
+
+            def liberar_wrap():
+                with lock_stats:
+                    em_uso[n] -= 1
+                return l_fn()
+
+            return tentar_wrap, liberar_wrap
+
+        recurso.tentar, recurso.liberar = _make_wrappers()
+
+    # Instrumenta escolher() para confirmar que os 3 cozinheiros trabalharam
+    tarefas_por_cozinheiro = {i: 0 for i in range(n_cozinheiros)}
+    escolher_orig = jogo.quadro.escolher
+
+    def escolher_wrap(cid: int):
+        t = escolher_orig(cid)
+        if t is not None:
+            with lock_stats:
+                tarefas_por_cozinheiro[cid] += 1
+        return t
+
+    jogo.quadro.escolher = escolher_wrap
+
+    pedidos = [_fazer_pedido(i, nomes) for i in range(1, n_pedidos + 1)]
+    for p in pedidos:
+        jogo.quadro.novo_pedido(p)
+
+    cozinheiros = [Cozinheiro(jogo, i) for i in range(n_cozinheiros)]
+    for c in cozinheiros:
+        c.start()
+
+    limite = time.monotonic() + 10.0
+    while len(balcao_mock.pratos) < n_pedidos and time.monotonic() < limite:
+        time.sleep(0.02)
+
+    jogo.parar.set()
+    jogo.quadro.avisar()
+    for c in cozinheiros:
+        c.join(timeout=2.0)
+
+    # 1. Nenhuma thread vazou e todos os pedidos foram entregues no balcão
+    assert all(not c.is_alive() for c in cozinheiros)
+    assert len(balcao_mock.pratos) == n_pedidos
+    assert all(p.status == StatusPedido.PRONTO for p in pedidos)
+
+    # 2. Nenhum cozinheiro ficou ocioso havendo trabalho pronto
+    assert all(qtd > 0 for qtd in tarefas_por_cozinheiro.values()), tarefas_por_cozinheiro
+
+    # 3. Limites de fogões e bancadas nunca foram excedidos (e tudo foi liberado no fim)
+    for nome, pico in pico_recurso.items():
+        if 'fog' in nome:
+            assert pico <= n_fogoes
+        elif 'banc' in nome:
+            assert pico <= n_bancadas
+        if nome != 'pratos':
+            assert em_uso[nome] == 0
