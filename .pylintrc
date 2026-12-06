@@ -1,4 +1,4 @@
 [FORMAT]
 
-max-line-length=80
+max-line-length=100
 extension-pkg-whitelist=pygame
